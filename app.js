@@ -61,7 +61,15 @@ function adaptar(t,l){
 }
 
 // no disco (file://) o fetch falha e entra o <audio>
-fetch($('grito').getAttribute('src')).then(r=>r.ok?r.arrayBuffer():null).then(b=>estado.bytes=b).catch(()=>{});
+const DURACAO=10000; // vale para todos os sustos (milissegundos)
+const SUSTOS={
+  dudu:{img:'susto.jpg',som:'susto.mp3'},
+  tavares:{img:'sustotavares.jpg',som:'sustotavares.mp3'}
+};
+for(const x of Object.values(SUSTOS)){
+  new Image().src=x.img;
+  fetch(x.som).then(r=>r.ok?r.arrayBuffer():null).then(b=>x.bytes=b).catch(()=>{});
+}
 function reserva(){
   if(!estado.preso) return;
   $('grito').currentTime=0;
@@ -89,11 +97,13 @@ function liberar(){
   estado.preso=false;estado.assombrado=true;
   $('txt').value='';$('contador').textContent='0/120';$('detectado').textContent='';$('legenda').textContent='…';
 }
-function assustar(){
+function assustar(nome){
+  const x=SUSTOS[nome];estado.bytes=x.bytes;
+  $('grito').src=x.som;$('susto').querySelector('img').src=x.img;
   estado.preso=true;document.activeElement.blur();
   musicaDeTerror();fim=0;
   $('susto').hidden=false;document.body.style.overflow='hidden';
-  relogio=setTimeout(liberar,15000);
+  relogio=setTimeout(liberar,DURACAO);
 }
 addEventListener('keydown',e=>{if(estado.preso){e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape')liberar();}},true);
 // voz do aparelho (mais clara); a boca acompanha por estimativa
@@ -122,7 +132,9 @@ function dizer(texto,l){
 $('f').onsubmit=e=>{
   e.preventDefault();
   if(estado.preso) return;
-  if(/d+u+d+u+/i.test($('txt').value.normalize('NFD').replace(/[\u0300-\u036f]/g,''))) return assustar();
+  const limpo=$('txt').value.normalize('NFD').toLowerCase().replace(/[^a-z]/g,'');
+  if(limpo.includes('tavares')) return assustar('tavares');
+  if(/d+u+d+u+/.test(limpo)) return assustar('dudu');
   const t=$('txt').value.trim()||$('txt').placeholder,escolha=$('lingua').value;
   const l=escolha==='auto'?detectar(t):escolha;
   $('detectado').textContent=(escolha==='auto'?'Detectado: ':'Falando em: ')+NOMES[l];
