@@ -1,0 +1,25 @@
+<meta charset="utf-8">
+<title>Cabeça Falante 3000</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<main>
+<h1>Mateus</h1>
+<div id="cena"></div>
+<div id="legenda">Escreva algo ou toque uma nota.</div>
+<form class="linha" id="f"><input type="text" id="txt" maxlength="120" placeholder="olá, eu sou o Mateus" autocomplete="off" aria-label="Palavra ou frase"><button type="submit">Falar</button><button type="button" id="limpar">Limpar</button></form>
+<div id="contador">0/120</div>
+<div class="linha"><label>Idioma <select id="lingua"><option value="auto">Automático</option><option value="pt">Português</option><option value="en">Inglês</option><option value="es">Espanhol</option><option value="fr">Francês</option></select></label><span id="detectado" aria-live="polite"></span></div>
+<div class="linha" id="notas"></div>
+<div class="linha" id="musicas"></div>
+<div class="linha">
+<label>Tom <input type="range" id="tom" min="60" max="260" value="110"></label>
+<label>Velocidade <input type="range" id="vel" min="0.5" max="1.8" step="0.1" value="1"></label>
+</div>
+</main>
+<audio id="grito" preload="auto" src="assets/audio/susto.mp3"></audio>
+<div id="susto" hidden role="img" aria-label="Imagem de terror"><img alt="" src="assets/img/susto.jpg"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="voz.js"></script>
+<script src="app.js"></script>
+<script src="rosto.js"></script>
