@@ -94,11 +94,11 @@ function liberar(){
   if(estado.fonte){estado.fonte.stop();estado.fonte=null;}
   $('grito').pause();
   $('susto').hidden=true;$('susto').classList.remove('tremer');document.body.style.overflow='';
-  estado.preso=false;estado.assombrado=true;
+  estado.preso=false;estado.bravo=estado.ultimo==='tavares';estado.assombrado=!estado.bravo;
   $('txt').value='';$('contador').textContent='0/120';$('detectado').textContent='';$('legenda').textContent='…';
 }
 function assustar(nome){
-  const x=SUSTOS[nome];estado.bytes=x.bytes;
+  const x=SUSTOS[nome];estado.bytes=x.bytes;estado.ultimo=nome;
   $('grito').src=x.som;$('susto').querySelector('img').src=x.img;
   estado.preso=true;document.activeElement.blur();
   musicaDeTerror();fim=0;

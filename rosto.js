@@ -39,8 +39,9 @@ const olhos=[[-.43,.36,.24],[.44,.39,.215]].map(([x,y,s])=>{
   const palpebra=peca(new THREE.SphereGeometry(s*1.07,10,6,0,Math.PI*2,0,Math.PI/2),pele,0,0,0,g);
   return {g,palpebra,pisca:0};
 });
-[-1,1].forEach(l=>{ // sobrancelhas grossas
-  peca(caixa(.58,.13,.14),preto,l*.43,.7+(l>0?.04:0),1.05).rotation.set(0,l*.2,-l*.1);
+const sobrancelhas=[-1,1].map(l=>{ // sobrancelhas grossas
+  const m=peca(caixa(.58,.13,.14),preto,l*.43,.7+(l>0?.04:0),1.05);
+  m.rotation.set(0,l*.2,-l*.1);return [m,l];
 });
 peca(new THREE.CylinderGeometry(.09,.2,.56,5),0xae7354,.02,.14,1.08).rotation.set(-.32,0,.06);
 peca(torto(bola(.17),.02),0xae7354,.03,-.1,1.12).scale.set(1.4,.8,.9);
@@ -75,7 +76,7 @@ function moldar(m,linhas,ponto){
 function desenharBoca([abre,larg,bico,fv,ling]){
   const W=.48*larg,meio=-.46-abre*.14;
   const curva=u=>Math.pow(Math.max(0,1-u*u),.8-bico*.35);
-  const riso=u=>Math.max(0,larg-1.25)*u*u*.7; // cantos sobem
+  const riso=u=>Math.max(0,larg-1.25)*u*u*.7-(estado.bravo?u*u*.14:0); // bravo: cantos caem // cantos sobem
   const topo=u=>meio+riso(u)+curva(u)*abre*.17;
   const base=u=>meio+riso(u)-curva(u)*(abre*.36*(1-fv*.8));
   const z=u=>1.22+bico*.2-u*u*.14;
@@ -109,7 +110,7 @@ addEventListener('pointermove',e=>{mira.x=e.clientX/innerWidth*2-1;mira.y=e.clie
   let e=null,prox=null;
   for(const x of fila){ if(x.t<=agora+.03) e=x; else {prox=x;break;} }
   const mudo=!e||agora>=fim;
-  const alvo=mudo?(estado.assombrado?[0,1,0,0,0]:[.16,1.5,0,0,0]):e.v;
+  const alvo=mudo?estado.bravo?[0,1.1,0,0,0]:(estado.assombrado?[0,1,0,0,0]:[.16,1.5,0,0,0]):e.v;
   // fecha rápido nos sons de lábio, o resto desliza
   const k=1-Math.exp(-dt*(alvo[0]<.05||alvo[3]?45:24));
   atual.forEach((a,i)=>atual[i]=a+(alvo[i]-a)*k);
@@ -128,6 +129,16 @@ addEventListener('pointermove',e=>{mira.x=e.clientX/innerWidth*2-1;mira.y=e.clie
   cabeca.rotation.y+=(mira.x*.25-cabeca.rotation.y)*.01;
   cabeca.rotation.z=ms<tique?.22:(calmo?0:Math.sin((ms||0)/5000)*.13);
   if(estado.assombrado) cabeca.rotation.set(0,0,0);
+  // cara de bravo: sobrancelhas em V, olhos cerrados, queixo baixo e luz avermelhada
+  sobrancelhas.forEach(([m,l])=>{
+    m.rotation.z=estado.bravo?l*.45:-l*.1;
+    m.position.y=estado.bravo?.62:.7+(l>0?.04:0);
+  });
+  luz.color.set(estado.bravo?0xff6a50:0xffffff);
+  if(estado.bravo){
+    cabeca.rotation.set(.14,0,0);
+    olhos.forEach(o=>{o.g.lookAt(cam.position);o.palpebra.rotation.x=-.3;});
+  }
   r.render(cena,cam);
 })(0);
 }catch(e){$('cena').textContent='Não consegui desenhar o 3D neste navegador, mas a voz funciona.';$('cena').style.color='#fff';}
