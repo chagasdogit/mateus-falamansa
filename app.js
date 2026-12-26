@@ -96,6 +96,29 @@ function assustar(){
   relogio=setTimeout(liberar,15000);
 }
 addEventListener('keydown',e=>{if(estado.preso){e.preventDefault();e.stopImmediatePropagation();if(e.key==='Escape')liberar();}},true);
+// voz do aparelho (mais clara); a boca acompanha por estimativa
+let vez=0;
+function dizer(texto,l){
+  const robo=()=>falar(adaptar(texto,l),0,l!=='pt');
+  if($('voz').value==='robo'||!window.speechSynthesis) return robo();
+  iniciar();
+  const id=++vez,v=+$('vel').value,u=new SpeechSynthesisUtterance(texto);
+  u.lang={pt:'pt-BR',en:'en-US',es:'es-ES',fr:'fr-FR'}[l];
+  const vozes=speechSynthesis.getVoices().filter(x=>x.lang.replace('_','-').startsWith(l));
+  const nota=x=>(x.lang.replace('_','-')===u.lang?2:0)+(/natural|google|online|enhanced|premium/i.test(x.name)?1:0);
+  if(vozes.length) u.voice=vozes.sort((a,b)=>nota(b)-nota(a))[0];
+  u.rate=v*.95;u.pitch=Math.min(2,+$('tom').value/130);
+  const boquear=trecho=>{
+    let t=ac.currentTime;fila=[];
+    for(const f of fonemas(adaptar(trecho,l),l!=='pt')){boca(t,0,0,f);t+=(V[f]?.1:.065)/v;}
+    boca(t,0,0,'');fim=t;
+  };
+  u.onstart=()=>{if(id===vez)boquear(texto);};
+  u.onboundary=e=>{if(id===vez&&e.name==='word')boquear(texto.slice(e.charIndex).split(/\s/)[0]);};
+  u.onend=()=>{if(id===vez){fila=[];fim=0;}};
+  u.onerror=()=>{if(id===vez)robo();};
+  speechSynthesis.speak(u);
+}
 $('f').onsubmit=e=>{
   e.preventDefault();
   if(estado.preso) return;
@@ -103,7 +126,7 @@ $('f').onsubmit=e=>{
   const t=$('txt').value.trim()||$('txt').placeholder,escolha=$('lingua').value;
   const l=escolha==='auto'?detectar(t):escolha;
   $('detectado').textContent=(escolha==='auto'?'Detectado: ':'Falando em: ')+NOMES[l];
-  falar(adaptar(t,l),0,l!=='pt');
+  dizer(t,l);
 };
 $('txt').oninput=()=>{$('contador').textContent=$('txt').value.length+'/120';};
 $('limpar').onclick=()=>{$('contador').textContent='0/120';$('txt').value='';$('detectado').textContent='';$('txt').focus();};

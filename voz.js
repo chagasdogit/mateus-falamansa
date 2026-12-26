@@ -33,6 +33,7 @@ function fonemas(texto,cantando){
 }
 
 function iniciar(){
+  if(window.speechSynthesis) speechSynthesis.cancel();
   if(!ac) ac=new (window.AudioContext||window.webkitAudioContext)();
   ac.resume();
   if(saida) saida.disconnect();
@@ -43,7 +44,7 @@ function iniciar(){
 function envelope(t,d,vol){
   const g=ac.createGain();
   g.gain.setValueAtTime(0,t);
-  g.gain.linearRampToValueAtTime(vol,t+.012);
+  g.gain.linearRampToValueAtTime(vol,t+Math.min(.03,d/3));
   g.gain.setValueAtTime(vol,t+Math.max(.015,d-.025));
   g.gain.linearRampToValueAtTime(0,t+d);
   g.connect(saida);return g;
@@ -54,6 +55,7 @@ function filtro(src,tipo,freq,q,ganho,destino){
   src.connect(f);f.connect(g);g.connect(destino);
 }
 function voz(t,d,hz,form,vol){
+  d+=.035;
   const o=ac.createOscillator(),env=envelope(t,d,vol);
   o.type='sawtooth';o.frequency.value=hz;
   form.slice(0,3).forEach((f,i)=>filtro(o,'bandpass',f,f/(80+i*30),[2.4,1.6,.8][i],env));
